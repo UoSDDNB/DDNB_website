@@ -10,7 +10,7 @@ background:
     - "MSc in Cancer Immunotherapy, University of Hertfordshire"
     - "BSc in Biomedical Sciences, University of Reading"
 email: "L.A.Green@soton.ac.uk"
-order: 6
+order: 7
 ---
 
 Current projects include integrating sequence and single-cell foundation models to improve disease understanding; evaluating fairness and bias in single-cell foundation models; and using multi-omics to characterise clonal expansion.

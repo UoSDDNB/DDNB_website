@@ -1,5 +1,5 @@
 ---
-name: "Owen Rackham"
+name: "Prof. Owen Rackham"
 role: "Principal Investigator"
 image: "/assets/team/owen-rackham.png"
 quote: "Understanding how genes and drugs can coordinate changes in cellular phenotypes."

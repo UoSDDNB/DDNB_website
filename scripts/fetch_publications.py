@@ -15,18 +15,22 @@ ORCID_IDS = [
     "0000-0002-5609-868X", # Moi Nicholas
     "0009-0002-7999-859X", # Charlotte Ellison
     "0000-0002-7266-854X", # Disha Mehta
+    "0009-0007-0971-5749", # Qianshan Zhan
+    "0009-0002-6654-0918", # Charlie Roberts
 ]
 
 # Standardised team member names (as written in the .md author lists).
 # Used to auto-feature papers with more than one DDNB author.
 TEAM_MEMBERS = {
     "Ahmed Dawoud",
+    "Charlie Roberts",
     "Charlotte Ellison",
     "Disha Mehta",
     "Juri Westendorf",
     "Luke Green",
     "Moi Taiga Nicholas",
     "Owen Rackham",
+    "Qianshan Zhan",
 }
 
 ### temporary hack for interactive work
@@ -55,7 +59,7 @@ def fetch_json(url, headers=None):
     
     req = urllib.request.Request(url, headers=headers)
     # Required to avoid being blocked by Crossref APIs
-    req.add_header("User-Agent", "DDNBScript/1.0 (mailto:ddnetbio@soton.ac.uk)")
+    req.add_header("User-Agent", "DDNBScript/1.0 (mailto:O.J.L.Rackham@soton.ac.uk)")
     
     try:
         with urllib.request.urlopen(req) as response:
@@ -354,16 +358,20 @@ def audit_author_names(orcid_to_dois):
         "0000-0002-5609-868X": "Moi Taiga Nicholas",
         "0009-0002-7999-859X": "Charlotte Ellison",
         "0000-0002-7266-854X": "Disha Mehta",
+        "0009-0007-0971-5749": "Qianshan Zhan",
+        "0009-0002-6654-0918": "Charlie Roberts",
     }
     
     STANDARD_NAMES = [
         "Ahmed Dawoud",
+        "Charlie Roberts",
         "Charlotte Ellison",
         "Disha Mehta",
         "Juri Westendorf",
         "Luke Green",
         "Moi Taiga Nicholas",
-        "Owen Rackham"
+        "Owen Rackham",
+        "Qianshan Zhan"
     ]
     
     md_name_counts = {name: 0 for name in STANDARD_NAMES}

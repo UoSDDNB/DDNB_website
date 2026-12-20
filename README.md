@@ -213,7 +213,7 @@ Detailed background and methodology for your hack.
 
 Place images in the appropriate `public/` subdirectories:
 
-- **Team photos**: `public/assets/team/`
+- **Team photos**: `src/assets/team/` (resized automatically at build time)
 - **Tool screenshots**: `public/assets/tools/`
 - **Hack images**: `public/assets/hacks/`
 - **Hero images**: `public/hero/`
@@ -413,7 +413,7 @@ The build process includes validation for:
 
 ## 📞 Support
 
-- **Email**: ddnetbio@soton.ac.uk
+- **Email**: O.J.L.Rackham@soton.ac.uk
 - **GitHub Issues**: [Create an issue](https://github.com/SGDDNB/DDNB_website/issues)
 - **Documentation**: [Astro Docs](https://docs.astro.build)
 

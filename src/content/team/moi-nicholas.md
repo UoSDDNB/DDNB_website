@@ -10,7 +10,7 @@ background:
   degrees:
     - "BSc in Genetics, University of Leicester"
 email: "mtn1n22@soton.ac.uk"
-order: 7
+order: 5
 ---
 
 Moi Taiga Nicholas is a PhD student in the Data-Driven Network Biology Group at the University of Southampton. His research explores how generative and interpretable AI models can be used to understand cell identity and function from single-cell transcriptomic data.

@@ -41,9 +41,11 @@ const themes = [...new Set(publications.flatMap(pub => pub.data.theme))].sort((a
 });
 
 // Create team member name mapping for highlighting
-const teamNames = new Set(teamMembers.map(member => member.data.name.toLowerCase()));
+// Strip titles (e.g. "Dr.", "Prof.") so names match publication author lists
+const stripTitle = (name: string) => name.replace(/^(dr|prof|mr|ms|mrs|miss)\.?\s+/i, '');
+const teamNames = new Set(teamMembers.map(member => stripTitle(member.data.name).toLowerCase()));
 const teamSurnames = new Set(teamMembers.map(member => {
-  const nameParts = member.data.name.toLowerCase().split(' ');
+  const nameParts = stripTitle(member.data.name).toLowerCase().split(' ');
   return nameParts[nameParts.length - 1]; // Last name
 }));
 

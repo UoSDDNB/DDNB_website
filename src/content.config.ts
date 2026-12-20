@@ -42,7 +42,7 @@ const tools = defineCollection({
     related: z.array(z.string()).optional(),
     requirements: z.string().optional(),
     dataAccess: z.enum(['open', 'controlled', 'upon request']).default('open'),
-    contact: z.string().email().default('ddnetbio@soton.ac.uk'),
+    contact: z.string().email().default('O.J.L.Rackham@soton.ac.uk'),
   }),
 });
 
