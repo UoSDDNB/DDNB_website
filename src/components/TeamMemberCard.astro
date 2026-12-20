@@ -43,7 +43,7 @@ const cardId = `bio-${slug}`;
         />
         <!-- Initials fallback -->
         <div 
-          class="absolute inset-0 bg-gradient-to-br from-tekhelet to-skyMagenta flex items-center justify-center text-white text-2xl font-bold"
+          class="absolute inset-0 bg-linear-to-br from-tekhelet to-skyMagenta flex items-center justify-center text-white text-2xl font-bold"
           style="display: none;"
         >
           {initials}
@@ -67,22 +67,27 @@ const cardId = `bio-${slug}`;
     
     <!-- Expandable bio section -->
     <div class="w-full">
-      <div 
+      <div
         id={cardId}
-        class="text-sm text-gray-600 leading-relaxed mb-2 overflow-hidden transition-all duration-300 ease-in-out"
-        style="max-height: 4.5rem;"
+        class="bio-text text-sm text-gray-600 leading-relaxed overflow-hidden transition-[max-height] duration-300 ease-in-out"
+        data-expanded="false"
       >
         {bioLong}
       </div>
-      <button 
-        class="bio-toggle text-xs text-tekhelet hover:text-skyMagenta font-medium flex items-center justify-center mx-auto gap-1 transition-colors duration-200"
+      <button
+        type="button"
+        class="bio-toggle group/toggle mt-3 inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs font-normal text-gray-500 transition-colors duration-200 hover:border-tekhelet/40 hover:text-tekhelet focus:ring-0 focus:ring-offset-0 focus-visible:ring-2 focus-visible:ring-skyMagenta/60 focus-visible:ring-offset-2"
         data-target={cardId}
+        aria-controls={cardId}
         aria-expanded="false"
+        hidden
       >
-        <span class="toggle-text">Read more</span>
-        <svg class="w-4 h-4 transform transition-transform duration-300 toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        <span class="inline-flex items-center gap-1">
+          <span class="toggle-text">Read more</span>
+        <svg class="size-3 transition-transform duration-300 group-aria-expanded/toggle:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 9l-7 7-7-7"/>
         </svg>
+        </span>
       </button>
     </div>
     
@@ -156,31 +161,48 @@ const cardId = `bio-${slug}`;
   </div>
 </div>
 
-<script>
-  // Bio expand/collapse functionality
-  document.querySelectorAll('.bio-toggle').forEach(button => {
-    button.addEventListener('click', () => {
-      const targetId = button.getAttribute('data-target');
-      if (!targetId) return;
-      const bioDiv = document.getElementById(targetId) as HTMLElement | null;
-      const toggleText = button.querySelector('.toggle-text') as HTMLElement | null;
-      const toggleIcon = button.querySelector('.toggle-icon') as HTMLElement | null;
-      const isExpanded = button.getAttribute('aria-expanded') === 'true';
-      
-      if (!bioDiv || !toggleText || !toggleIcon) return;
+<style>
+  /* Collapsed preview: ~3 lines, fading out at the bottom */
+  .bio-text {
+    max-height: 4.5rem;
+  }
+  .bio-text[data-expanded='false'].is-truncated {
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+</style>
 
-      if (isExpanded) {
-        // Collapse
-        bioDiv.style.maxHeight = '4.5rem';
-        toggleText.textContent = 'Read more';
-        toggleIcon.style.transform = 'rotate(0deg)';
-        button.setAttribute('aria-expanded', 'false');
+<script>
+  // Bio expand/collapse
+  const COLLAPSED = '4.5rem';
+
+  document.querySelectorAll<HTMLButtonElement>('.bio-toggle').forEach((button) => {
+    const bio = document.getElementById(button.dataset.target ?? '');
+    const label = button.querySelector('.toggle-text');
+    if (!bio || !label) return;
+
+    // Only offer "Read more" when the bio actually overflows the preview
+    if (bio.scrollHeight > bio.clientHeight + 1) {
+      bio.classList.add('is-truncated');
+      button.hidden = false;
+    }
+
+    button.addEventListener('click', () => {
+      const expanding = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(expanding));
+      bio.dataset.expanded = String(expanding);
+      label.textContent = expanding ? 'Show less' : 'Read more';
+
+      if (expanding) {
+        bio.style.maxHeight = `${bio.scrollHeight}px`;
+        // Release the cap after the animation so text reflows on resize
+        bio.addEventListener('transitionend', () => {
+          if (bio.dataset.expanded === 'true') bio.style.maxHeight = 'none';
+        }, { once: true });
       } else {
-        // Expand
-        bioDiv.style.maxHeight = bioDiv.scrollHeight + 'px';
-        toggleText.textContent = 'Show less';
-        toggleIcon.style.transform = 'rotate(180deg)';
-        button.setAttribute('aria-expanded', 'true');
+        // Animate from the current height back down to the preview
+        bio.style.maxHeight = `${bio.scrollHeight}px`;
+        void bio.offsetHeight;
+        bio.style.maxHeight = COLLAPSED;
       }
     });
   });

@@ -10,7 +10,7 @@ const baseUrl = basePath.endsWith('/') ? basePath : basePath + '/';
 
 <BaseLayout title="Research Themes - Data-Driven Network Biology Group">
   <!-- Hero Section -->
-  <section class="py-16 bg-gradient-to-r from-tekhelet to-tekhelet-100 text-white">
+  <section class="py-16 bg-linear-to-r from-tekhelet to-tekhelet-100 text-white">
     <div class="container-custom">
       <div class="max-w-3xl mx-auto text-center">
         <h1 class="text-4xl md:text-5xl font-bold mb-6">Research Themes</h1>
@@ -39,7 +39,7 @@ const baseUrl = basePath.endsWith('/') ? basePath : basePath + '/';
   <!-- Research Themes - Full Details -->
   {sortedThemes.map((theme, index) => (
     <section 
-      id={theme.slug} 
+      id={theme.id} 
       class={`py-16 ${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}`}
     >
       <div class="container-custom">
@@ -55,7 +55,7 @@ const baseUrl = basePath.endsWith('/') ? basePath : basePath + '/';
             <h2 class="text-3xl font-bold text-gray-900 mb-4">{theme.data.title}</h2>
             <p class="text-lg text-gray-600 mb-6">{theme.data.description}</p>
             <div class="prose prose-gray max-w-none text-gray-700">
-              <Fragment set:html={theme.body.replace(/\*\*(.*?)\*\*/g, '<strong class="text-tekhelet">$1</strong>').replace(/\n\n/g, '</p><p class="mb-4">')} />
+              <Fragment set:html={(theme.body ?? '').replace(/\*\*(.*?)\*\*/g, '<strong class="text-tekhelet">$1</strong>').replace(/\n\n/g, '</p><p class="mb-4">')} />
             </div>
           </div>
         </div>
@@ -64,7 +64,7 @@ const baseUrl = basePath.endsWith('/') ? basePath : basePath + '/';
   ))}
   
   <!-- Call to Action -->
-  <section class="py-16 bg-gradient-to-r from-tekhelet to-skyMagenta text-white">
+  <section class="py-16 bg-linear-to-r from-tekhelet to-skyMagenta text-white">
     <div class="container-custom">
       <div class="max-w-3xl mx-auto text-center">
         <h2 class="text-3xl font-bold mb-6">Interested in Our Research?</h2>

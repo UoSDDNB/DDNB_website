@@ -1,23 +1,174 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  /* New color palette */
-  --skyMagenta: #DA64B4;
-  --tekhelet: #482D8A;
-  --bittersweet: #F9565B;
-  --babyBlue: #78C4E8;
-  --tropicalIndigo: #8488DE;
-  
-  /* Legacy brand colors for backward compatibility */
-  --brand-primary: #482D8A; /* tekhelet */
-  --brand-accent: #DA64B4; /* skyMagenta */
-  --brand-soft: #e4f3fa; /* babyBlue-900 */
-  --brand-dark: #0e091c; /* tekhelet-100 */
-  --brand-lime: #78C4E8; /* babyBlue */
+@theme {
+  --color-skyMagenta-100: #330c27;
+  --color-skyMagenta-200: #66194d;
+  --color-skyMagenta-300: #992574;
+  --color-skyMagenta-400: #cc319b;
+  --color-skyMagenta-500: #da64b4;
+  --color-skyMagenta-600: #e182c3;
+  --color-skyMagenta-700: #e8a1d2;
+  --color-skyMagenta-800: #f0c1e1;
+  --color-skyMagenta-900: #f7e0f0;
+  --color-skyMagenta: #da64b4;
+
+  --color-tekhelet-100: #0e091c;
+  --color-tekhelet-200: #1d1237;
+  --color-tekhelet-300: #2b1b53;
+  --color-tekhelet-400: #39246f;
+  --color-tekhelet-500: #482d8a;
+  --color-tekhelet-600: #613dbc;
+  --color-tekhelet-700: #876bcf;
+  --color-tekhelet-800: #af9cdf;
+  --color-tekhelet-900: #d7ceef;
+  --color-tekhelet: #482d8a;
+
+  --color-bittersweet-100: #410204;
+  --color-bittersweet-200: #820509;
+  --color-bittersweet-300: #c3070d;
+  --color-bittersweet-400: #f7171e;
+  --color-bittersweet-500: #f9565b;
+  --color-bittersweet-600: #fa797d;
+  --color-bittersweet-700: #fb9b9e;
+  --color-bittersweet-800: #fdbcbe;
+  --color-bittersweet-900: #fededf;
+  --color-bittersweet: #f9565b;
+
+  --color-babyBlue-100: #0a2c3c;
+  --color-babyBlue-200: #145978;
+  --color-babyBlue-300: #1f85b5;
+  --color-babyBlue-400: #3cabde;
+  --color-babyBlue-500: #78c4e8;
+  --color-babyBlue-600: #93d0ed;
+  --color-babyBlue-700: #aedcf1;
+  --color-babyBlue-800: #c9e8f6;
+  --color-babyBlue-900: #e4f3fa;
+  --color-babyBlue: #78c4e8;
+
+  --color-tropicalIndigo-100: #0f1138;
+  --color-tropicalIndigo-200: #1e226f;
+  --color-tropicalIndigo-300: #2c32a7;
+  --color-tropicalIndigo-400: #4b51cf;
+  --color-tropicalIndigo-500: #8488de;
+  --color-tropicalIndigo-600: #9b9fe4;
+  --color-tropicalIndigo-700: #b4b7eb;
+  --color-tropicalIndigo-800: #cdcff2;
+  --color-tropicalIndigo-900: #e6e7f8;
+  --color-tropicalIndigo: #8488de;
+
+  --color-brand-primary: #482d8a;
+  --color-brand-accent: #da64b4;
+  --color-brand-soft: #e4f3fa;
+  --color-brand-dark: #0e091c;
+  --color-brand-lime: #78c4e8;
+
+  --font-sans:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
+    sans-serif;
+
+  --leading-relaxed: 1.6;
+  --leading-loose: 1.7;
+
+  --grid-template-columns-12: repeat(12, minmax(0, 1fr));
+
+  --animate-fade-in: fadeIn 0.5s ease-in-out;
+  --animate-slide-up: slideUp 0.3s ease-out;
+  --animate-float: float 3s ease-in-out infinite;
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center px-6 py-3 text-sm font-medium rounded-lg transition-colors duration-200 focus:outline-hidden focus:ring-2 focus:ring-offset-2;
+}
+
+@utility btn-primary {
+  @apply btn bg-tekhelet text-white hover:bg-tekhelet-600 focus:ring-skyMagenta;
+}
+
+@utility btn-secondary {
+  @apply btn bg-babyBlue-900 text-tekhelet-100 hover:bg-skyMagenta focus:ring-tekhelet;
+}
+
+@utility card {
+  @apply bg-white rounded-lg shadow-xs border border-gray-200 p-6 transition-shadow duration-200 hover:shadow-md;
+}
+
+@utility tag {
+  @apply inline-flex items-center px-3 py-1 text-xs font-medium rounded-full bg-babyBlue-900 text-tekhelet-100;
+}
+
+@utility container-custom {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+@utility grid-12 {
+  @apply grid grid-cols-12 gap-4 md:gap-6 lg:gap-8;
+}
+
+@layer utilities {
+  :root {
+    /* New color palette */
+    --skyMagenta: #da64b4;
+    --tekhelet: #482d8a;
+    --bittersweet: #f9565b;
+    --babyBlue: #78c4e8;
+    --tropicalIndigo: #8488de;
+
+    /* Legacy brand colors for backward compatibility */
+    --brand-primary: #482d8a; /* tekhelet */
+    --brand-accent: #da64b4; /* skyMagenta */
+    --brand-soft: #e4f3fa; /* babyBlue-900 */
+    --brand-dark: #0e091c; /* tekhelet-100 */
+    --brand-lime: #78c4e8; /* babyBlue */
+  }
 }
 
 @layer base {
@@ -30,8 +181,10 @@
     @apply text-gray-900 bg-white;
   }
   
+  /* No colours on headings/paragraphs: they inherit, so white-on-dark
+     sections work without per-element overrides. Colour via utilities. */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold text-gray-900;
+    @apply font-semibold;
     line-height: 1.3;
   }
   
@@ -52,20 +205,25 @@
   }
   
   p {
-    @apply text-gray-700 leading-relaxed;
+    @apply leading-relaxed;
   }
-  
+
   a {
-    @apply text-tekhelet transition-colors duration-200;
+    @apply transition-colors duration-200;
   }
-  
-  a:hover {
-    @apply text-skyMagenta underline;
+
+  /* Inline links in running text */
+  p a {
+    @apply text-tekhelet;
   }
-  
-  /* Focus styles for accessibility */
-  *:focus {
-    @apply outline-none ring-2 ring-skyMagenta ring-offset-2;
+
+  p a:hover {
+    @apply text-skyMagenta;
+  }
+
+  /* Focus styles for accessibility (keyboard only, no ring on mouse click) */
+  *:focus-visible {
+    @apply outline-hidden ring-2 ring-skyMagenta ring-offset-2;
   }
   
   /* Reduced motion support */
@@ -77,35 +235,5 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-  }
-}
-
-@layer components {
-  .btn {
-    @apply inline-flex items-center px-6 py-3 text-sm font-medium rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
-  }
-  
-  .btn-primary {
-    @apply btn bg-tekhelet text-white hover:bg-tekhelet-600 focus:ring-skyMagenta;
-  }
-  
-  .btn-secondary {
-    @apply btn bg-babyBlue-900 text-tekhelet-100 hover:bg-skyMagenta focus:ring-tekhelet;
-  }
-  
-  .card {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6 transition-shadow duration-200 hover:shadow-md;
-  }
-  
-  .tag {
-    @apply inline-flex items-center px-3 py-1 text-xs font-medium rounded-full bg-babyBlue-900 text-tekhelet-100;
-  }
-  
-  .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
-  
-  .grid-12 {
-    @apply grid grid-cols-12 gap-4 md:gap-6 lg:gap-8;
   }
 }
