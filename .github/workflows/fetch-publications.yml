@@ -1,0 +1,56 @@
+name: Fetch publications from ORCID
+
+on:
+  # Monthly: 1st of the month at 06:00 UTC
+  schedule:
+    - cron: '0 6 1 * *'
+  # When the script changes on main (e.g. a new ORCID ID is added)
+  push:
+    branches: [ main ]
+    paths:
+      - 'scripts/fetch_publications.py'
+  # "Run workflow" button in the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Don't run two fetches at once
+concurrency:
+  group: fetch-publications
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The script only uses the Python standard library, so there is nothing to install
+      - name: Fetch publications
+        run: python scripts/fetch_publications.py
+
+      - name: Open pull request with new publications
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/fetch-publications
+          delete-branch: true
+          add-paths: src/content/publications/**
+          commit-message: 'chore: update publications from ORCID'
+          title: 'Update publications from ORCID'
+          body: |
+            New or updated publications found by `scripts/fetch_publications.py`.
+
+            New entries come in untagged (`theme: []`). Before merging, add tags
+            (see the list in `src/pages/publications.astro`, `TAG_LABELS`) and check abstracts.
+            Papers with 2+ DDNB authors are marked `featured: true` automatically.
+
+            The full audit report is in the workflow run log.
+          labels: publications

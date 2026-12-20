@@ -10,8 +10,35 @@ const teamMembers = await getCollection('team');
 const sortedPublications = publications.sort((a, b) => b.data.year - a.data.year);
 
 // Get unique years and themes for filtering
-const years = [...new Set(publications.map(pub => pub.data.year))].sort((a, b) => b - a);
-const themes = [...new Set(publications.flatMap(pub => pub.data.theme))].sort();
+const years = publications.map(pub => pub.data.year);
+const minYear = Math.min(...years);
+const maxYear = Math.max(...years);
+// Display labels for publication tags, in filter-button order:
+// research themes (have pages) -> output type -> topics.
+// Tags not listed here still work; they appear at the end with dashes turned into spaces.
+const TAG_LABELS: Record<string, string> = {
+  'single-cell-biology': 'Single-cell & disease trajectories',
+  'network-biology': 'Perturbation models',
+  'translational-control': 'Translational control',
+  'tool': 'Tool',
+  'dataset': 'Dataset',
+  'stem-cells': 'Stem cells & reprogramming',
+  'cardiovascular': 'Cardiovascular',
+  'haematology': 'Haematology',
+  'cancer': 'Cancer',
+  'neuroscience': 'Neuroscience',
+  'human-genetics': 'Human genetics',
+  'epigenomics': 'Epigenomics',
+  'evolution': 'Evolution',
+  'protein-structure': 'Protein structure',
+  'machine-learning': 'Machine learning',
+};
+const tagLabel = (tag: string) => TAG_LABELS[tag] ?? tag.replaceAll('-', ' ');
+const tagOrder = Object.keys(TAG_LABELS);
+const themes = [...new Set(publications.flatMap(pub => pub.data.theme))].sort((a, b) => {
+  const ia = tagOrder.indexOf(a), ib = tagOrder.indexOf(b);
+  return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib) || a.localeCompare(b);
+});
 
 // Create team member name mapping for highlighting
 const teamNames = new Set(teamMembers.map(member => member.data.name.toLowerCase()));
@@ -85,22 +112,25 @@ function highlightTeamMembers(authors: string[]): string {
             <span class="text-sm font-medium text-gray-700">Filter by:</span>
           </div>
           
-          <!-- Year Filter -->
-          <div class="flex flex-wrap gap-2">
-            <button class="filter-btn active" data-filter="year" data-value="all">All Years</button>
-            {years.map(year => (
-              <button class="filter-btn" data-filter="year" data-value={year}>
-                {year}
-              </button>
-            ))}
+          <!-- Year Filter: two-handle range slider + Apply -->
+          <div class="flex w-full flex-wrap items-center gap-x-4 gap-y-2" id="year-filter" data-min={minYear} data-max={maxYear}>
+            <span class="text-sm font-medium text-gray-700">Years</span>
+            <output id="year-label" class="w-24 text-sm tabular-nums text-gray-600" aria-live="polite">{minYear} – {maxYear}</output>
+            <div class="year-range relative h-6 min-w-48 flex-1">
+              <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-gray-200"></div>
+              <div id="year-track-fill" class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-tekhelet" style="left: 0%; right: 0%;"></div>
+              <input id="year-from" type="range" min={minYear} max={maxYear} step="1" value={minYear} aria-label="From year" />
+              <input id="year-to" type="range" min={minYear} max={maxYear} step="1" value={maxYear} aria-label="To year" />
+            </div>
+            <button id="year-apply" type="button" class="filter-btn" disabled>Apply</button>
           </div>
           
           <!-- Theme Filter -->
           <div class="flex flex-wrap gap-2">
-            <button class="filter-btn" data-filter="theme" data-value="all">All Themes</button>
+            <button class="filter-btn active" data-filter="theme" data-value="all">All Themes</button>
             {themes.map(theme => (
               <button class="filter-btn" data-filter="theme" data-value={theme}>
-                {theme.replace('-', ' ')}
+                {tagLabel(theme)}
               </button>
             ))}
           </div>
@@ -108,7 +138,7 @@ function highlightTeamMembers(authors: string[]): string {
           <!-- Featured Filter -->
           <div class="flex flex-wrap gap-2">
             <button class="filter-btn" data-filter="featured" data-value="all">All</button>
-            <button class="filter-btn" data-filter="featured" data-value="true">Featured Only</button>
+            <button class="filter-btn active" data-filter="featured" data-value="true">Featured Only</button>
           </div>
         </div>
       </div>
@@ -168,7 +198,7 @@ function highlightTeamMembers(authors: string[]): string {
                       
                       <div class="flex flex-wrap gap-2">
                         {pub.data.theme.map(theme => (
-                          <span class="tag text-xs">{theme.replace('-', ' ')}</span>
+                          <span class="tag text-xs">{tagLabel(theme)}</span>
                         ))}
                         {pub.data.featured && (
                           <span class="tag text-xs bg-skyMagenta text-tekhelet-100">Featured</span>
@@ -216,16 +246,63 @@ function highlightTeamMembers(authors: string[]): string {
   const publicationsContainer = document.getElementById('publications-container');
   const noResults = document.getElementById('no-results');
   const clearFiltersBtn = document.getElementById('clear-filters');
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  
-  type FilterKey = 'search' | 'year' | 'theme' | 'featured';
-  
+  const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
+
+  type FilterKey = 'search' | 'theme' | 'featured';
+
+  // Default view: featured publications only.
+  // To change the default, edit this AND the matching "active" button in the markup above.
   let currentFilters: Record<FilterKey, string> = {
     search: '',
-    year: 'all',
     theme: 'all',
-    featured: 'all'
+    featured: 'true'
   };
+
+  // Year range slider: handles move freely, the filter only changes on "Apply"
+  const yearFilter = document.getElementById('year-filter');
+  const yearFrom = document.getElementById('year-from') as HTMLInputElement | null;
+  const yearTo = document.getElementById('year-to') as HTMLInputElement | null;
+  const yearLabel = document.getElementById('year-label');
+  const yearFill = document.getElementById('year-track-fill');
+  const yearApply = document.getElementById('year-apply') as HTMLButtonElement | null;
+  const YEAR_MIN = Number(yearFilter?.dataset.min);
+  const YEAR_MAX = Number(yearFilter?.dataset.max);
+  let appliedYears = { from: YEAR_MIN, to: YEAR_MAX };
+
+  function updateYearUI() {
+    if (!yearFrom || !yearTo) return;
+    let from = Number(yearFrom.value);
+    let to = Number(yearTo.value);
+    // Don't let the handles cross
+    if (from > to) {
+      if (document.activeElement === yearFrom) { from = to; yearFrom.value = String(to); }
+      else { to = from; yearTo.value = String(from); }
+    }
+    // If both handles sit at the far right, put "from" on top so it can still be dragged
+    yearFrom.style.zIndex = from === YEAR_MAX ? '2' : '';
+    const span = YEAR_MAX - YEAR_MIN || 1;
+    if (yearFill) {
+      yearFill.style.left = `${((from - YEAR_MIN) / span) * 100}%`;
+      yearFill.style.right = `${((YEAR_MAX - to) / span) * 100}%`;
+    }
+    if (yearLabel) yearLabel.textContent = from === to ? `${from}` : `${from} – ${to}`;
+    if (yearApply) yearApply.disabled = from === appliedYears.from && to === appliedYears.to;
+  }
+
+  function setYears(from: number, to: number) {
+    if (!yearFrom || !yearTo) return;
+    yearFrom.value = String(from);
+    yearTo.value = String(to);
+    appliedYears = { from, to };
+    updateYearUI();
+  }
+
+  yearFrom?.addEventListener('input', updateYearUI);
+  yearTo?.addEventListener('input', updateYearUI);
+  yearApply?.addEventListener('click', () => {
+    setYears(Number(yearFrom?.value), Number(yearTo?.value));
+    filterPublications();
+  });
   
   // Search functionality
   searchInput?.addEventListener('input', (e) => {
@@ -262,8 +339,9 @@ function highlightTeamMembers(authors: string[]): string {
   
   // Clear filters
   clearFiltersBtn?.addEventListener('click', () => {
-    currentFilters = { search: '', year: 'all', theme: 'all', featured: 'all' };
+    currentFilters = { search: '', theme: 'all', featured: 'all' };
     if (searchInput) searchInput.value = '';
+    setYears(YEAR_MIN, YEAR_MAX);
     
     filterBtns.forEach(btn => {
       const htmlBtn = btn as HTMLElement;
@@ -297,8 +375,9 @@ function highlightTeamMembers(authors: string[]): string {
         journal.includes(currentFilters.search) ||
         themes.includes(currentFilters.search);
       
-      const matchesYear = currentFilters.year === 'all' || year === currentFilters.year;
-      const matchesTheme = currentFilters.theme === 'all' || themes.includes(currentFilters.theme);
+      const yearNum = Number(year);
+      const matchesYear = yearNum >= appliedYears.from && yearNum <= appliedYears.to;
+      const matchesTheme = currentFilters.theme === 'all' || themes.split(',').includes(currentFilters.theme);
       const matchesFeatured = currentFilters.featured === 'all' || 
         (currentFilters.featured === 'true' && featured) ||
         (currentFilters.featured === 'false' && !featured);
@@ -331,6 +410,9 @@ function highlightTeamMembers(authors: string[]): string {
       publicationsContainer?.classList.remove('hidden');
     }
   }
+
+  // Apply the default filters on page load
+  filterPublications();
 </script>
 
 <style>
@@ -342,5 +424,36 @@ function highlightTeamMembers(authors: string[]): string {
   
   .filter-btn.active {
     @apply bg-tekhelet text-white border-tekhelet;
+  }
+
+  .filter-btn:disabled {
+    @apply cursor-default opacity-40 hover:border-gray-300 hover:text-gray-700;
+  }
+
+  /* Two-handle year slider: two stacked native range inputs.
+     The inputs ignore pointer events; only their thumbs receive them. */
+  .year-range input[type='range'] {
+    @apply absolute inset-0 m-0 h-full w-full appearance-none bg-transparent;
+    pointer-events: none;
+  }
+  .year-range input[type='range']:focus-visible {
+    @apply ring-0 ring-offset-0;
+  }
+  .year-range input[type='range']::-webkit-slider-thumb {
+    @apply size-4 cursor-pointer appearance-none rounded-full border-2 border-tekhelet bg-white shadow-sm;
+    pointer-events: auto;
+  }
+  .year-range input[type='range']::-moz-range-thumb {
+    @apply size-4 cursor-pointer rounded-full border-2 border-tekhelet bg-white shadow-sm;
+    pointer-events: auto;
+  }
+  .year-range input[type='range']::-moz-range-track {
+    background: transparent;
+  }
+  .year-range input[type='range']:focus-visible::-webkit-slider-thumb {
+    @apply ring-2 ring-skyMagenta ring-offset-2;
+  }
+  .year-range input[type='range']:focus-visible::-moz-range-thumb {
+    @apply ring-2 ring-skyMagenta ring-offset-2;
   }
 </style>

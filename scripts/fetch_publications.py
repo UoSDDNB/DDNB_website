@@ -17,6 +17,18 @@ ORCID_IDS = [
     "0000-0002-7266-854X", # Disha Mehta
 ]
 
+# Standardised team member names (as written in the .md author lists).
+# Used to auto-feature papers with more than one DDNB author.
+TEAM_MEMBERS = {
+    "Ahmed Dawoud",
+    "Charlotte Ellison",
+    "Disha Mehta",
+    "Juri Westendorf",
+    "Luke Green",
+    "Moi Taiga Nicholas",
+    "Owen Rackham",
+}
+
 ### temporary hack for interactive work
 # Try to use __file__, but if running interactively, fall back to current directory
 try:
@@ -115,7 +127,10 @@ def fetch_crossref_metadata(doi):
         
     # Safely get title 
     title_list = msg.get("title", [])
-    title = title_list[0].replace('"', "'").strip() if title_list else "Unknown Title"
+    title = title_list[0] if title_list else "Unknown Title"
+    # Crossref titles can contain markup (<i>, <scp>) and line breaks; flatten to plain text
+    title = re.sub(r'<[^>]+>', '', title)
+    title = re.sub(r'\s+', ' ', title).replace('"', "'").strip()
     
     # Safely get journal / container-title
     journal_list = msg.get("container-title", [])
@@ -139,6 +154,28 @@ def fetch_crossref_metadata(doi):
         "abstract": msg.get("abstract", "") # Note: Crossref rarely has full abstracts
     }
 
+def normalise_doi(doi):
+    """Lowercase and strip any URL/'doi:' prefix so DOIs can be compared."""
+    doi = doi.strip().lower()
+    doi = re.sub(r'^(https?://(dx\.)?doi\.org/|doi:)', '', doi)
+    return doi
+
+
+def get_existing_dois():
+    """Collect the `doi:` value of every publication .md file already on the site."""
+    existing = set()
+    if not os.path.exists(OUTPUT_DIR):
+        return existing
+    for filename in os.listdir(OUTPUT_DIR):
+        if not filename.endswith(".md"):
+            continue
+        with open(os.path.join(OUTPUT_DIR, filename), "r", encoding="utf-8") as f:
+            match = re.search(r'^doi:\s*"?([^"\n]+)"?\s*$', f.read(), re.MULTILINE)
+        if match:
+            existing.add(normalise_doi(match.group(1)))
+    return existing
+
+
 def main():
     if not ORCID_IDS or ORCID_IDS[0] == "0000-0000-0000-0000":
         print("❌ Wait! Please edit this script to add actual ORCID_IDs at the top.")
@@ -157,8 +194,15 @@ def main():
     # Remove duplicates in case multiple team members are on the same paper
     unique_dois = list(set(all_dois))
     print(f"\nFound {len(unique_dois)} unique DOIs across all team members.\n")
-    
+
+    # DOIs already on the site (from the `doi:` field), so hand-named files aren't duplicated
+    existing_dois = get_existing_dois()
+
     for doi in unique_dois:
+        if normalise_doi(doi) in existing_dois:
+            print(f"⏭ Skipped {doi}: already on the site.")
+            continue
+
         print(f"Processing DOI: {doi}")
         meta = fetch_crossref_metadata(doi)
         if not meta: continue
@@ -191,7 +235,7 @@ doi: "{meta['doi']}"
 url: "{meta['url']}"
 openAccessPdf: ""
 featured: false
-theme: ["network-biology"]
+theme: []
 socialTags: []
 abstract: "{abstract_clean}"
 ---
@@ -265,6 +309,37 @@ def tidy_existing_md_files():
             print(f"  ✨ Updated names in: {filename}")
 
 
+def feature_multi_author_papers(dry_run=False):
+    """Set `featured: true` on any paper with more than one DDNB team member as an author.
+
+    Only ever switches false -> true, so papers featured by hand are never un-featured.
+    Run after tidy_existing_md_files() so author names are already standardised.
+    """
+    print("\n--- Featuring papers with more than one DDNB author ---")
+    if not os.path.exists(OUTPUT_DIR): return
+
+    for filename in sorted(os.listdir(OUTPUT_DIR)):
+        if not filename.endswith(".md"): continue
+        filepath = os.path.join(OUTPUT_DIR, filename)
+
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        block = re.search(r'^authors:\s*\n((?:[ \t]+-.*\n?)+)', content, re.MULTILINE)
+        if not block: continue
+        authors = re.findall(r'-\s*"?([^"\n]+?)"?\s*$', block.group(1), re.MULTILINE)
+        team_authors = sorted(set(a for a in authors if a in TEAM_MEMBERS))
+
+        if len(team_authors) < 2: continue
+        if not re.search(r'^featured:\s*false\s*$', content, re.MULTILINE): continue
+
+        if not dry_run:
+            content = re.sub(r'^featured:\s*false\s*$', 'featured: true', content, count=1, flags=re.MULTILINE)
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(content)
+        print(f"  ⭐ {'Would feature' if dry_run else 'Featured'}: {filename} ({', '.join(team_authors)})")
+
+
 def audit_author_names(orcid_to_dois):
     print("\n==========================================")
     print("📊 AUTHOR DATA AUDIT REPORT")
@@ -325,6 +400,7 @@ def audit_author_names(orcid_to_dois):
 if __name__ == "__main__":
     orcid_map_data = main()
     tidy_existing_md_files()
+    feature_multi_author_papers()
     if orcid_map_data is not None:
         audit_author_names(orcid_map_data)
 
