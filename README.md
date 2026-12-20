@@ -1,426 +1,226 @@
 # Data-Driven Network Biology Group Website
 
-A modern, professional website for the Data-Driven Network Biology Group at the University of Southampton. Built with Astro, Tailwind CSS, and TypeScript, featuring markdown-first content management and automatic GitHub Pages deployment.
+The website for the Data-Driven Network Biology (DDNB) Group at the University of Southampton, hosted on GitHub Pages at [uosddnb.github.io/DDNB_website](https://uosddnb.github.io/DDNB_website/).
 
-## 🚀 Quick Start
+It's built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com). Almost everything on the site – team members, research themes, publications – comes from markdown files, so most updates mean editing a `.md` file, not code.
 
-### Prerequisites
+## Quick start
 
-- **Node.js 22.x** (required for Astro 4.x compatibility)
-- **npm** (comes with Node.js)
+You'll need **Node.js 22** (npm comes with it).
 
-### Local Development
+```bash
+git clone https://github.com/UoSDDNB/DDNB_website.git
+cd DDNB_website
+npm install
+npm run dev
+```
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/UoSDDNB/DDNB_website.git
-   cd DDNB_website
-   ```
+Then open the address it prints (usually `http://localhost:4321/DDNB_website/`).
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start a local server that reloads as you edit |
+| `npm run build` | Build the production site into `dist/` |
+| `npm run preview` | Serve the built `dist/` locally |
+| `npm run check` | Type-check the code and validate all content files |
 
-3. **Start the development server**
-   ```bash
-   npm run dev
-   ```
+## Making changes
 
-4. **Open your browser**
-   Navigate to `http://localhost:4321` to see the website.
+1. Create a branch, make your changes, and check them with `npm run dev`.
+2. Open a pull request into `main`. CI runs `npm run check`, which fails if any content file is missing a required field or has an invalid value (e.g. a malformed email or URL).
+3. Once merged, the site rebuilds and deploys automatically (see [Deployment](#deployment)).
 
-## 📁 Project Structure
+## Project structure
 
 ```
-/
-├── public/                     # Static assets
-│   ├── logo.svg               # Group logo
-│   ├── hero/                  # Hero section images
-│   ├── og/                    # Open Graph images
-│   └── assets/                # Team, tools, hacks images
-├── src/
-│   ├── components/            # Reusable components
-│   │   ├── Header.astro
-│   │   ├── Footer.astro
-│   │   ├── HeroSection.astro
-│   │   ├── ThemeCard.astro
-│   │   ├── ToolCard.astro
-│   │   ├── PublicationItem.astro
-│   │   └── TeamMemberCard.astro
-│   ├── layouts/
-│   │   └── BaseLayout.astro   # Main layout template
-│   ├── pages/                 # Route pages
-│   │   ├── index.astro        # Home page
-│   │   ├── research-themes.astro
-│   │   ├── data-tools.astro
-│   │   ├── hacks.astro
-│   │   ├── publications.astro
-│   │   └── about.astro
-│   ├── styles/
-│   │   └── global.css         # Global styles & Tailwind
-│   └── content/
-│       └── config.ts          # Content collection schemas
-├── content/                   # MARKDOWN-FIRST CONTENT
-│   ├── themes/               # Research themes (one MD per theme)
-│   ├── tools/                # Tools & datasets (one MD per item)
-│   ├── hacks/                # Hacks (one MD per hack)
-│   ├── publications/         # Publications (one MD per paper)
-│   └── team/                 # Team members (one MD per member)
 ├── .github/workflows/
-│   └── pages.yml             # GitHub Pages CI/CD
-├── astro.config.mjs          # Astro configuration
-├── tailwind.config.js        # Tailwind CSS configuration
-├── CNAME                     # Custom domain: www.ddnetbio.com
-└── README.md
+│   ├── pages.yml                # Build and deploy to GitHub Pages on push to main
+│   ├── ci.yml                   # Run `npm run check` on pull requests
+│   └── fetch-publications.yml   # Monthly publications fetch from ORCID
+├── public/                      # Files served as-is (logo, hero images, social preview image)
+├── scripts/
+│   └── fetch_publications.py    # Pulls new publications from ORCID + Crossref
+├── src/
+│   ├── assets/team/             # Team photos (resized automatically at build time)
+│   ├── components/              # Header, footer, cards
+│   ├── content/                 # ← THE CONTENT: one markdown file per item
+│   │   ├── team/
+│   │   ├── themes/
+│   │   └── publications/
+│   ├── content.config.ts        # Defines the fields each content type must have
+│   ├── layouts/BaseLayout.astro # Page shell (head, header, footer)
+│   ├── pages/                   # One file per page/route
+│   └── styles/global.css        # Brand colours and shared CSS classes
+├── astro.config.mjs
+└── CNAME                        # Custom domain (www.ddnetbio.com) – not active yet
 ```
 
-## 📝 Content Management
+## Content
 
-This website uses a **markdown-first approach** - all content is managed through markdown files in the `content/` directory. Simply add or edit `.md` files and push to GitHub for automatic deployment.
+Each content type lives in its own folder under `src/content/`. The allowed fields are defined in [src/content.config.ts](src/content.config.ts); if a file is missing a required field, the build fails with a message saying which file and field.
 
-### Adding New Content
+### Team members (`src/content/team/`)
 
-#### Research Themes (`content/themes/`)
+One file per person, e.g. `src/content/team/jane-smith.md`:
 
-Create a new file `content/themes/your-theme.md`:
+```markdown
+---
+name: "Dr. Jane Smith"           # Titles (Dr., Prof.) are fine; they're ignored when matching publication authors
+role: "Postdoc"
+image: "/assets/team/jane-smith.jpg"
+quote: "Optional one-line quote shown under the role."
+bioLong: "Bio shown on the card, with a 'Read more' toggle if it's long."
+background:
+  degrees:                        # Required, but can be empty: []
+    - "PhD, University of Somewhere"
+email: "J.Smith@soton.ac.uk"
+order: 5                          # Position on the page, lowest first; no order = end of the list
+# Optional links, each shown as an icon on the card:
+github: "https://github.com/janesmith"
+scholar: "https://scholar.google.com/citations?user=XXXXXXX&hl=en"
+website: "https://janesmith.com"
+linkedin: "https://www.linkedin.com/in/janesmith"
+orcid: "https://orcid.org/0000-0000-0000-0000"
+---
+```
+
+The filename becomes the person's ID, so use their name in kebab-case.
+
+**Photo:** put it in [src/assets/team/](src/assets/team/) with the same filename as in `image:` (e.g. `jane-smith.jpg`). Any size or aspect ratio works; it's cropped to a circle and resized at build time. Until a photo is added, the card shows the person's initials.
+
+The order of the team is controlled only by `order:`, so adding someone in the middle may mean renumbering others. The team appears on both the home page and the **Meet the Team** page.
+
+**Also add new members to the publications fetch** – see [Adding a new team member to the fetch](#adding-a-new-team-member-to-the-fetch).
+
+### Research themes (`src/content/themes/`)
 
 ```markdown
 ---
 title: "Your Theme Title"
-image: "/hero/your-theme-image.jpg"
-description: "Brief description (≤200 words) of your research theme and its significance."
-order: 3
+image: "/hero/your-theme-image.jpg"   # Put the image in public/hero/
+description: "One or two sentences shown on the theme card (max 200 characters)."
+order: 3                              # Position, lowest first; the home page shows the first 3
 ---
 
-Your detailed description of the research theme goes here.
+Longer description of the theme (markdown).
 ```
 
-#### Tools & Datasets (`content/tools/`)
+### Publications (`src/content/publications/`)
 
-Create a new file `content/tools/your-tool.md`:
+Most publications are added automatically from team members' ORCID profiles (see [Automatic publication updates](#automatic-publication-updates)). You only need to create a file by hand for a paper that isn't on anyone's ORCID record, or doesn't have a DOI.
 
-```markdown
----
-title: "Your Tool Name"
-type: "tool" # or "dataset" | "resource"
-description: "Brief description (≤200 words) of what the tool does."
-image: "/assets/tools/your-tool.png"
-imageAlt: "Descriptive alt text for the image"
-urls:
-  github: "https://github.com/your-org/your-tool"
-  paper: "https://doi.org/10.xxxx/xxxxx"
-  website: "https://your-tool.com"
-  viewer: "https://your-tool.com/viewer" # Optional: for ShinyCell-style viewers
-authors:
-  - name: "Your Name"
-    role: "Maintainer"
-    orcid: "0000-0000-0000-0000"
-tags: ["single-cell", "RNA-seq", "R", "Shiny"]
-version: "v1.0.0"
-releaseDate: "2024-01-15"
-status: "active" # or "maintenance" | "archived"
-license: "MIT"
-citation: "Your Name et al. Your Tool: A brief description. Journal Name (2024)."
-doi: "10.xxxx/xxxxx"
-funding: ["MRC MR/xxxx", "Wellcome 2xxxxx"]
-requirements: "R 4.0+, Shiny"
-dataAccess: "open" # or "controlled" | "upon request"
-contact: "your.email@soton.ac.uk"
----
-
-Detailed description of your tool, including usage examples and documentation links.
-```
-
-#### Publications (`content/publications/`)
-
-Create a new file `content/publications/your-paper.md`:
+To add one manually, create e.g. `src/content/publications/smith-2024-nature-methods.md`:
 
 ```markdown
 ---
 title: "Your Paper Title"
 authors:
-  - "Smith, Jane"    # Lab members will be automatically highlighted in bold
-  - "Johnson, Mike"
-  - "Brown, Sarah"
+  - "Jane Smith"        # Write team members exactly as their standard name (see below) so they're bolded
+  - "Owen Rackham"
 year: 2024
 journal: "Nature Methods"
 doi: "10.1038/s41592-024-xxxxx"
 url: "https://doi.org/10.1038/s41592-024-xxxxx"
-openAccessPdf: "https://www.nature.com/articles/s41592-024-xxxxx.pdf"
-featured: true # Featured papers show expandable abstracts
+openAccessPdf: ""       # Optional link to a free PDF; shows a "PDF" button
+featured: false         # Featured papers are shown by default and display their abstract
 theme: ["single-cell-biology", "network-biology"]
-socialTags: ["#SingleCell", "#YourTag"]
-abstract: "Brief abstract for featured papers only"
+abstract: "Shown for featured papers."
 ---
-
-Your paper summary and additional context.
 ```
 
-#### Team Members (`content/team/`)
+Always include `doi:` if the paper has one. The automatic fetch uses it to recognise papers already on the site, so it won't create a duplicate.
 
-Create a new file `content/team/your-name.md`:
+**Tags** (`theme:`) power the filter buttons on the publications page. The list of tags and their display labels is `TAG_LABELS` in [src/pages/publications.astro](src/pages/publications.astro); add a new entry there to introduce a new tag.
 
-```markdown
----
-name: "Your Full Name"
-role: "Your Position"
-image: "/assets/team/your-photo.jpg"
-quote: "Your personal quote or research philosophy."
-github: "https://github.com/yourusername"
-scholar: "https://scholar.google.com/citations?user=youruserid"
-website: "https://your-website.com"
-bioLong: "Your detailed bio describing your research interests and background."
-background:
-  degrees:
-    - "PhD, Your Institution"
-    - "BSc, Your Institution"
-email: "your.email@soton.ac.uk"
----
+**Author highlighting:** team members are shown in **bold** in author lists. An author is bolded if their name matches a team member's `name:` exactly (ignoring case and titles like "Dr."), or if it's written "Surname, Initials" and the surname matches. The fetch script standardises team members' names automatically, so this mostly just works.
 
-Additional biographical information.
+#### Automatic publication updates
+
+A GitHub Actions workflow ([.github/workflows/fetch-publications.yml](.github/workflows/fetch-publications.yml)) runs [scripts/fetch_publications.py](scripts/fetch_publications.py) and opens a pull request with any new papers. Nothing is published until someone reviews and merges that pull request.
+
+##### When it runs
+
+- On the 1st of every month at 06:00 UTC
+- Whenever `scripts/fetch_publications.py` changes on `main` (e.g. after adding a new team member's ORCID)
+- On demand: **Actions** tab → **Fetch publications from ORCID** → **Run workflow**
+
+##### What it does
+
+1. **Collects DOIs** – for each ORCID iD in `ORCID_IDS`, reads the person's public works list from the ORCID API and keeps every DOI. Works without a DOI are ignored.
+2. **Skips papers already on the site** – compares each DOI with the `doi:` field of every file in `src/content/publications/`. Existing files are never overwritten, so manual edits (tags, abstracts, featured) are safe.
+3. **Creates a file for each new paper** – looks the DOI up on Crossref for the title, authors, year, journal and (when available) abstract, and writes `src/content/publications/<doi_with_underscores>.md`. New files start with `featured: false` and `theme: []`.
+4. **Standardises team members' names** – Crossref lists authors however the journal did (`O. J. L. Rackham`, `Charles Roberts`, `C A K Roberts`…). `TEAM_MEMBER_REGEX` rewrites these to one standard name in every publication file, so team members are bolded consistently. Papers with the FANTOM consortium as an author also get Owen Rackham added.
+5. **Auto-features joint papers** – any paper with two or more names from `TEAM_MEMBERS` is switched to `featured: true`. It never un-features a paper, so ones featured by hand stay featured.
+6. **Prints an audit report** – in the workflow run log, a table showing, for each team member, how many DOIs their ORCID returned and how many publication files list them. A low second number usually means their name is appearing in a form the regex doesn't catch.
+7. **Opens a pull request** – if anything in `src/content/publications/` changed, the workflow opens (or updates) a PR titled **Update publications from ORCID** on the `automation/fetch-publications` branch, labelled `publications`. If nothing changed, no PR is opened.
+
+##### Reviewing the pull request
+
+Before merging:
+
+- Add `theme:` tags to each new paper (see `TAG_LABELS` above).
+- Check the title and abstract. Crossref often has no abstract, or one with leftover formatting.
+- Delete any file for a paper that shouldn't be listed (e.g. a conference abstract, or a different person with the same name). If it's on someone's ORCID it will come back next month, so the lasting fix is to remove it from their ORCID record.
+- Feature or un-feature papers as you see fit.
+
+##### Adding a new team member to the fetch
+
+Edit [scripts/fetch_publications.py](scripts/fetch_publications.py):
+
+1. Add their ORCID iD to `ORCID_IDS`.
+2. Add their standard name (exactly as it should appear in author lists, without a title) to `TEAM_MEMBERS`.
+3. Add a pattern to `TEAM_MEMBER_REGEX` that matches the ways their name appears in papers. Keep it tight for common surnames so co-authors with the same surname aren't renamed. Patterns are matched case-insensitively against the whole file, abstracts included.
+4. Add them to `ORCID_MAP` and `STANDARD_NAMES` in `audit_author_names()` so they show in the audit report.
+
+Merging this change to `main` triggers a fetch straight away.
+
+##### Running it locally
+
+```bash
+python scripts/fetch_publications.py
 ```
 
-#### Hacks (`content/hacks/`)
-
-Create a new file `content/hacks/your-hack.md`:
-
-```markdown
----
-title: "Your Hack Title"
-date: "2024-07-15"
-image: "/assets/hacks/your-hack.jpg"
-summary: |
-  Brief summary (≤200 words) covering:
-  - Main aim
-  - Main achievement
-links:
-  github: "https://github.com/your-org/your-hack"
-  datasets: ["https://dataset1.com", "https://dataset2.com"]
-objectives:
-  - "Objective 1: What you aimed to achieve"
-  - "Objective 2: Another goal"
-accomplishments:
-  - "We built X and validated Y"
-  - "We discovered Z"
-importance: "Why this hack mattered and its impact on the field."
----
-
-Detailed background and methodology for your hack.
-```
+It only uses the Python standard library, so there's nothing to install. It writes straight into `src/content/publications/`, so review the changes with `git diff` before committing.
 
 ### Images
 
-Place images in the appropriate `public/` subdirectories:
+- **Team photos:** `src/assets/team/` (see [Team members](#team-members-srccontentteam))
+- **Theme and hero images:** `public/hero/`
+- **Social media preview image** (shown when the site is shared): `public/og/default-og.jpg`
 
-- **Team photos**: `src/assets/team/` (resized automatically at build time)
-- **Tool screenshots**: `public/assets/tools/`
-- **Hack images**: `public/assets/hacks/`
-- **Hero images**: `public/hero/`
-- **Open Graph images**: `public/og/`
+Files in `public/` are served exactly as they are, so resize large images before adding them there. Use kebab-case filenames (e.g. `single-cell-hero.jpg`).
 
-**Naming convention**: Use kebab-case (e.g., `jane-smith.jpg`, `single-cell-analysis.png`)
+### Unfinished pages: Hacks and Data/Tools
 
-## 🎨 Styling & Branding
+`hacks.astro` and `data-tools.astro` are "Coming soon" placeholders, hidden from the navigation (commented out in [src/components/Header.astro](src/components/Header.astro)). The `hacks` and `tools` content types in `content.config.ts`, the example files in `src/content/hacks/` and `src/content/tools/` (with images in `public/assets/`), and `ToolCard.astro` are kept for when these pages are built; nothing on the live site uses them yet.
 
-### Brand Colours
+## Styling
 
-The website uses a carefully selected colour palette defined in `tailwind.config.js`:
+Brand colours and shared CSS classes are defined in [src/styles/global.css](src/styles/global.css) (Tailwind 4 configures these in CSS; there is no `tailwind.config.js`).
 
-- **Primary**: `#1C7C54` (Dark green)
-- **Accent**: `#73E2A7` (Light green)
-- **Soft**: `#DEF4C6` (Very light green)
-- **Dark**: `#1B512D` (Darker green)
-- **Lime**: `#B1CF5F` (Lime green)
+**Colours** – each has shades `-100` (darkest) to `-900` (lightest), e.g. `bg-tekhelet-800`:
 
-### Tailwind CSS Classes
+| Name | Base | Currently used for |
+| --- | --- | --- |
+| `tekhelet` | `#482d8a` (purple) | Primary brand colour: links, role text, hero gradients |
+| `skyMagenta` | `#da64b4` (pink) | Accent: link hover, gradients, focus rings |
+| `babyBlue` | `#78c4e8` | Section backgrounds |
+| `tropicalIndigo` | `#8488de` | Accent backgrounds |
+| `bittersweet` | `#f9565b` (coral) | Defined but not used yet |
 
-Use these utility classes for consistent styling:
+**Shared classes:** `btn-primary`, `btn-secondary`, `card`, `tag`, `container-custom` (page-width container with padding), `grid-12`.
 
-```html
-<!-- Buttons -->
-<button class="btn-primary">Primary Button</button>
-<button class="btn-secondary">Secondary Button</button>
+The site uses the Inter font and respects users' reduced-motion settings.
 
-<!-- Cards -->
-<div class="card">Card content</div>
+## Deployment
 
-<!-- Tags -->
-<span class="tag">Tag text</span>
+Pushing or merging to `main` triggers [.github/workflows/pages.yml](.github/workflows/pages.yml), which builds the site and deploys it to GitHub Pages. Progress is shown in the repository's **Actions** tab, and changes are live at [uosddnb.github.io/DDNB_website](https://uosddnb.github.io/DDNB_website/) a minute or two after it finishes.
 
-<!-- Containers -->
-<div class="container-custom">Content with max-width and padding</div>
+The site is served under the `/DDNB_website/` path (`base` in [astro.config.mjs](astro.config.mjs)). For internal links and images, build URLs from `import.meta.env.BASE_URL` (as the existing pages do) rather than hard-coding `/`, or they'll break once deployed.
 
-<!-- Grid -->
-<div class="grid-12">12-column grid layout</div>
-```
+**Custom domain (not active yet):** the `CNAME` file holds `www.ddnetbio.com`, but the site isn't served there yet. To switch it on, add a DNS CNAME record `www` → `uosddnb.github.io` at the domain registrar, then set the custom domain (with "Enforce HTTPS") under the repository's **Settings → Pages**. Once it's live, update `astro.config.mjs`: set `site` to `https://www.ddnetbio.com` (used for canonical and social-preview links) and `base` from `/DDNB_website/` to `/`.
 
-### Custom CSS
+## Contact
 
-Global styles are defined in `src/styles/global.css`. The file includes:
-
-- CSS custom properties for brand colours
-- Base typography (Inter font, 1.6 line-height)
-- Accessibility utilities (focus states, reduced motion)
-- Component classes (buttons, cards, tags)
-
-## 🔍 Search & Filtering
-
-### Publications Search
-
-The publications page includes client-side search and filtering:
-
-- **Search**: Searches title, authors, journal, and themes
-- **Year filter**: Filter by publication year
-- **Theme filter**: Filter by research theme
-- **Featured filter**: Show only featured publications
-
-### Author Highlighting
-
-Lab members are automatically highlighted in **bold** in publication author lists. The system matches:
-
-- Full names (case-insensitive)
-- Surnames only
-- Names from the team collection
-
-To ensure proper highlighting, make sure team member names in `content/team/` match exactly how they appear in publication author lists.
-
-## 🚀 Deployment
-
-### Automatic Deployment
-
-The website automatically deploys to GitHub Pages when you push to the `main` branch:
-
-1. **Push your changes**
-   ```bash
-   git add .
-   git commit -m "Add new content"
-   git push origin main
-   ```
-
-2. **GitHub Actions builds and deploys**
-   - Check the Actions tab in your GitHub repository
-   - The workflow runs: `npm install` → `npm run build` → Deploy to Pages
-
-3. **View your changes**
-   - Visit `https://www.ddnetbio.com` (custom domain)
-   - Or `https://uosddnb.github.io/DDNB_website/` (GitHub Pages URL)
-
-### Custom Domain Setup
-
-The website is configured for the custom domain `www.ddnetbio.com`:
-
-1. **CNAME file**: Already created with `www.ddnetbio.com`
-2. **GitHub Pages settings**:
-   - Go to repository Settings → Pages
-   - Set Custom Domain to `www.ddnetbio.com`
-   - Enable "Enforce HTTPS"
-3. **DNS configuration** (at your domain registrar):
-   - Create a CNAME record: `www` → `uosddnb.github.io`
-
-### Manual Deployment
-
-If you need to deploy manually:
-
-```bash
-npm run build
-# The built site will be in the dist/ directory
-```
-
-## 🛠️ Development Commands
-
-| Command | Action |
-|---------|--------|
-| `npm run dev` | Start development server at `localhost:4321` |
-| `npm run build` | Build production site to `./dist/` |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint to check for code issues |
-| `npm run lint:fix` | Fix ESLint issues automatically |
-| `npm run format` | Format code with Prettier |
-| `npm run check` | Run Astro type checking |
-
-## 🔧 Configuration
-
-### Astro Configuration (`astro.config.mjs`)
-
-```javascript
-export default defineConfig({
-  site: 'https://www.ddnetbio.com',
-  base: '/DDNB_website/',
-  output: 'static',
-  // ... other config
-});
-```
-
-### Tailwind Configuration (`tailwind.config.js`)
-
-Custom colours, fonts, and utilities are defined here. The configuration extends the default Tailwind setup with:
-
-- Brand colour palette
-- Inter font family
-- Custom spacing and grid
-- Animation keyframes
-- Component classes
-
-### TypeScript Configuration (`tsconfig.json`)
-
-Strict TypeScript configuration with:
-
-- Path aliases (`@/components`, `@/layouts`)
-- Strict type checking
-- Astro-specific settings
-
-## 📚 Content Validation
-
-The build process includes validation for:
-
-- **Required fields**: All content collections have required fields
-- **Description limits**: 200-word limits are enforced
-- **Image alt text**: Required for accessibility
-- **Email validation**: Team member emails must be valid
-- **URL validation**: All URLs must be properly formatted
-
-## 🤝 Contributing
-
-### Adding New Features
-
-1. **Create a feature branch**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-2. **Make your changes**
-   - Add new components in `src/components/`
-   - Add new pages in `src/pages/`
-   - Update content schemas in `src/content/config.ts`
-
-3. **Test locally**
-   ```bash
-   npm run dev
-   npm run build
-   npm run lint
-   ```
-
-4. **Submit a pull request**
-
-### Code Style
-
-- **TypeScript**: Use strict typing, avoid `any`
-- **Astro**: Follow Astro best practices
-- **CSS**: Use Tailwind utilities, avoid custom CSS when possible
-- **Accessibility**: Include proper ARIA labels and alt text
-- **Performance**: Optimize images and use lazy loading
-
-## 📞 Support
-
-- **Email**: O.J.L.Rackham@soton.ac.uk
-- **GitHub Issues**: [Create an issue](https://github.com/SGDDNB/DDNB_website/issues)
-- **Documentation**: [Astro Docs](https://docs.astro.build)
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-Built with ❤️ using [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), and [TypeScript](https://www.typescriptlang.org/).
+- **Email:** O.J.L.Rackham@soton.ac.uk
+- **Bugs and requests:** [GitHub Issues](https://github.com/UoSDDNB/DDNB_website/issues)

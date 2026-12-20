@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import urllib.request
 import re
@@ -31,6 +32,21 @@ TEAM_MEMBERS = {
     "Moi Taiga Nicholas",
     "Owen Rackham",
     "Qianshan Zhan",
+}
+
+# Maps the many ways a team member's name appears in Crossref (initials,
+# middle names, nicknames) to the standard name above. Matched case-insensitively.
+TEAM_MEMBER_REGEX = {
+    r"\bA[a-z]*\.?\s*[\w\.\s-]*?Dawoud\b": "Ahmed Dawoud",
+    r"\bC[a-z]*\.?\s*[\w\.\s-]*?Ellison\b": "Charlotte Ellison",
+    r"\bD[a-z]*\.?\s*[\w\.\s-]*?Mehta\b": "Disha Mehta",
+    r"\bJ[a-z]*\.?\s*[\w\.\s-]*?Westendorf\b": "Juri Westendorf",
+    r"\bL[a-z]*\.?\s*[\w\.\s-]*?Green\b": "Luke Green",
+    r"\bM[a-z]*\.?\s*[\w\.\s-]*?Nicholas\b": "Moi Taiga Nicholas",
+    r"\b(?:O[a-z]*\.?\s*[\w\.\s-]*?)?Rackham\b": "Owen Rackham",
+    # Tighter patterns for common surnames so other co-authors aren't renamed
+    r"\b(?:Charl(?:ie|es)|C\.?)(?:\s+[A-Z]\.?){0,2}(?:\s+AK)?\s+Roberts\b": "Charlie Roberts",
+    r"\bQ(?:ianshan|\.)?\s+Zhan\b": "Qianshan Zhan",
 }
 
 ### temporary hack for interactive work
@@ -98,16 +114,6 @@ def fetch_crossref_metadata(doi):
     # Format authors
     authors = []
     
-    # regex maps to handle middle names and varied formatting
-    TEAM_MEMBER_REGEX = {
-        r"\bA[a-z]*\.?\s*[\w\.\s-]*?Dawoud\b": "Ahmed Dawoud",
-        r"\bC[a-z]*\.?\s*[\w\.\s-]*?Ellison\b": "Charlotte Ellison",
-        r"\bD[a-z]*\.?\s*[\w\.\s-]*?Mehta\b": "Disha Mehta",
-        r"\bJ[a-z]*\.?\s*[\w\.\s-]*?Westendorf\b": "Juri Westendorf",
-        r"\bL[a-z]*\.?\s*[\w\.\s-]*?Green\b": "Luke Green",
-        r"\bM[a-z]*\.?\s*[\w\.\s-]*?Nicholas\b": "Moi Taiga Nicholas",
-        r"\b(?:O[a-z]*\.?\s*[\w\.\s-]*?)?Rackham\b": "Owen Rackham"
-    }
 
     for author in msg.get("author", []):
         # Handle consortium/group authors which don't have 'given'/'family' names
@@ -259,15 +265,6 @@ More details regarding '{meta['title']}' can be added here.
 # and tidy all the author names retroactively
 def tidy_existing_md_files():
     print("\n--- Tidying up author names in existing .md files ---")
-    TEAM_MEMBER_REGEX = {
-        r"\bA[a-z]*\.?\s*[\w\.\s-]*?Dawoud\b": "Ahmed Dawoud",
-        r"\bC[a-z]*\.?\s*[\w\.\s-]*?Ellison\b": "Charlotte Ellison",
-        r"\bD[a-z]*\.?\s*[\w\.\s-]*?Mehta\b": "Disha Mehta",
-        r"\bJ[a-z]*\.?\s*[\w\.\s-]*?Westendorf\b": "Juri Westendorf",
-        r"\bL[a-z]*\.?\s*[\w\.\s-]*?Green\b": "Luke Green",
-        r"\bM[a-z]*\.?\s*[\w\.\s-]*?Nicholas\b": "Moi Taiga Nicholas",
-        r"\b(?:O[a-z]*\.?\s*[\w\.\s-]*?)?Rackham\b": "Owen Rackham"
-    }
     
     if not os.path.exists(OUTPUT_DIR): return
 
@@ -406,6 +403,8 @@ def audit_author_names(orcid_to_dois):
 
 
 if __name__ == "__main__":
+    # Log lines use emoji; make sure Windows consoles can print them
+    sys.stdout.reconfigure(encoding="utf-8")
     orcid_map_data = main()
     tidy_existing_md_files()
     feature_multi_author_papers()
