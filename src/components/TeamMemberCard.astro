@@ -1,4 +1,14 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Team photos live in src/assets/team so Astro can resize them at build time.
+// The `image` frontmatter path is matched by filename (e.g. "/assets/team/luke-green.jpg").
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/team/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+
 export interface Props {
   name: string;
   role: string;
@@ -14,8 +24,8 @@ export interface Props {
 }
 
 const { name, role, image, quote, bioLong, github, scholar, website, linkedin, email, slug } = Astro.props;
-const basePath = import.meta.env.BASE_URL;
-const baseUrl = basePath.endsWith('/') ? basePath : basePath + '/';
+const fileName = image.split('/').pop();
+const photo = Object.entries(photos).find(([path]) => path.endsWith(`/${fileName}`))?.[1].default;
 
 // Generate initials for fallback
 const initials = name
@@ -33,21 +43,24 @@ const cardId = `bio-${slug}`;
 <div class="card group">
   <div class="flex flex-col items-center text-center">
     <div class="relative mb-4">
-      <!-- Image with fallback -->
+      <!-- Photo, or initials if there isn't one yet -->
       <div class="w-24 h-24 rounded-full overflow-hidden mx-auto relative">
-        <img 
-          src={`${baseUrl}${image.replace(/^\//, '')}`} 
-          alt={`${name} profile photo`}
-          class="w-full h-full object-cover team-member-img"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-        />
-        <!-- Initials fallback -->
-        <div 
-          class="absolute inset-0 bg-linear-to-br from-tekhelet to-skyMagenta flex items-center justify-center text-white text-2xl font-bold"
-          style="display: none;"
-        >
-          {initials}
-        </div>
+        {photo ? (
+          <Image
+            src={photo}
+            alt={`${name} profile photo`}
+            width={96}
+            height={96}
+            densities={[1, 2, 3]}
+            fit="cover"
+            quality={90}
+            class="w-full h-full object-cover team-member-img"
+          />
+        ) : (
+          <div class="absolute inset-0 bg-linear-to-br from-tekhelet to-skyMagenta flex items-center justify-center text-white text-2xl font-bold">
+            {initials}
+          </div>
+        )}
       </div>
     </div>
     

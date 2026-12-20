@@ -1,5 +1,5 @@
 ---
-name: "Disha Mehta"
+name: "Dr. Disha Mehta"
 role: "PhD Student"
 image: "/assets/team/disha-mehta.png"
 quote: "Using machine learning to understand T cell exhaustion in cancer immunotherapy."

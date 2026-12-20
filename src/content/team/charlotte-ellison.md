@@ -10,7 +10,7 @@ background:
     - "MSc in Big Data Biology, University of Southampton"
     - "BSc in Neuroscience, University of Southampton"
 email: "cle1g21@soton.ac.uk"
-order: 3
+order: 8
 ---
 
 Charlotte Ellison is a PhD student in the Data-Driven Network Biology Group. Her research aims to create an accessible tool to understand changes in the cell regulatory network across biology.

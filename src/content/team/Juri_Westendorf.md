@@ -9,7 +9,7 @@ background:
   degrees:
     - "BSc Hons in Neuroscience with Psychology, University of Aberdeen"
 email: "j.l.westendorf@soton.ac.uk"
-order: 5
+order: 6
 ---
 
 Juri is a PhD student who investigates the mechanisms behind protein translation at the level of the ribosome. His aim is to combine sequence models with further modalities encoding RNA structure and cellular context information to ultimately generate mRNA sequences with context-controlled rates of translation.
