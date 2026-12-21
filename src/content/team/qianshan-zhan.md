@@ -4,7 +4,8 @@ role: "Postdoc"
 image: "/assets/team/qianshan-zhan.jpg"
 orcid: "https://orcid.org/0009-0007-0971-5749"
 scholar: "https://scholar.google.com/citations?user=a9uE-TwAAAAJ&hl=en"
-bioLong: "Bio coming soon."
+quote: "Exploring multimodal learning and world models for cell simulation and early cancer risk prediction."
+bioLong: "Qianshan uses multimodal learning to predict cancer risk early and develops world models to simulate and plan cell trajectories. During PhD research at the University of Manchester, Qianshan developed methods to predict when transferring knowledge between datasets would improve performance, adapt models to new datasets and help them generalise to unseen data."
 background:
   degrees: []
 email: "Q.Zhan@soton.ac.uk"
