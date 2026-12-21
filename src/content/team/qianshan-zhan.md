@@ -7,7 +7,7 @@ scholar: "https://scholar.google.com/citations?user=a9uE-TwAAAAJ&hl=en"
 quote: "Exploring multimodal learning and world models for cell simulation and early cancer risk prediction."
 bioLong: "Qianshan uses multimodal learning to predict cancer risk early and develops world models to simulate and plan cell trajectories. During PhD research at the University of Manchester, Qianshan developed methods to predict when transferring knowledge between datasets would improve performance, adapt models to new datasets and help them generalise to unseen data."
 background:
-  degrees: []
+  degrees: [Ph.D. in Computer Science, University of Manchester]
 email: "Q.Zhan@soton.ac.uk"
 order: 3
 ---
