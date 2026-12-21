@@ -1,6 +1,6 @@
 ---
 name: "Dr. Qianshan Zhan"
-role: "Postdoc"
+role: "Research Fellow"
 image: "/assets/team/qianshan-zhan.jpg"
 orcid: "https://orcid.org/0009-0007-0971-5749"
 scholar: "https://scholar.google.com/citations?user=a9uE-TwAAAAJ&hl=en"
